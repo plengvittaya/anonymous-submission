@@ -1,0 +1,11 @@
+numpy
+scipy
+pillow
+openpyxl
+rapidocr                    # PaddleOCR PP-OCRv5 models via ONNX (M3/M4)
+onnxruntime
+pytesseract                 # M1 (needs Tesseract 5 with tha+eng data)
+easyocr                     # M2
+typhoon-ocr                 # M6/M7 client (OpenAI-compatible endpoint)
+openai
+opencv-python-headless       # photo pre-processing (upright.py)
