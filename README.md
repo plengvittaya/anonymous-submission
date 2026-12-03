@@ -1,6 +1,6 @@
 # Accounting-rule gating for Thai purchase tax invoices — code release
 
-Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-Language Model Extraction of Thai Construction Purchase Tax Invoices"* (under review at the Journal of Current Science and Technology).
+Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-Language Model Extraction of Thai Construction Purchase Tax Invoices"*.
 
 ## What is included
 | File | Purpose |
