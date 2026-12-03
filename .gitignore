@@ -1,0 +1,9 @@
+data/*
+!data/README.txt
+!data/gate_decisions_dev.csv
+*.png
+*.pdf
+*.xlsx
+__pycache__/
+.pytest_cache/
+ocr_*/
