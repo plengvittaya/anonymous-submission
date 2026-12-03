@@ -39,7 +39,7 @@ checksum, VAT rounding, Buddhist Era dates, item sums, fail-closed behaviour, th
 Two known limitations are kept as expected failures (`xfail`): R3 does not check the calendar (e.g. 31/02), and G2 does not read the document title ("not a tax invoice", Section 4.3).
 ```
 pip install pytest
-pytest -q                       # 31 passed, 2 xfailed
+pytest -q                       # 36 passed, 2 xfailed (test_rules.py: 31 + 2 xfailed; test_upright.py: 5)
 python tests/mutation_check.py  # mutation score 16/17
 ```
 The workflow in `.github/workflows/tests.yml` runs the tests on every push.
