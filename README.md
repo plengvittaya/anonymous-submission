@@ -18,9 +18,11 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/build_adj.py` | Double-entry ground truth: manual report (entry A) vs. image transcription (entry B), list of disagreements for adjudication |
 | `src/run_typhoon2_lp.py` | Typhoon OCR 2 with token log-probabilities, temperature 0 (confidence baseline, run-to-run variation) |
 | `src/lp_gate.py` | Typhoon OCR 2 token log-probability gates vs. G2, and run-to-run comparison (Table 7) |
-| `src/cost_center.py` | Held-out coverage by cost center, rules v2 (Section 4.6) |
+| `src/cost_center.py` | Held-out coverage by cost center, rules v2 (Section 4.5) |
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
-| `src/fig_rc.py` | Figure 3 (risk–coverage) from `gates.json` |
+| `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` |
+| `src/inject_errors.py` | Injected-error test: changes each digit of each amount of accepted invoices, one at a time, and counts wrong acceptances (Section 4.3; set `S` to the experiment folder and `MR` to the October report) |
+| `data/gate_decisions_dev.csv` | Per-invoice G2 decisions for the development month (invoice number 1–78, level, recognizer, single-item/POS/non-tax flags, accepted, monetarily correct); no amounts or supplier identities |
 | `src/upright.py` | Photo pre-processing: page detection + perspective correction, 90° orientation, deskew (Section 4.4, real photographs) |
 
 ## Data
@@ -64,12 +66,14 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Section 3.8, Q2–Q4 images | RQ2 | `degrade.py` |
 | Table 4, ablation in Section 4.1 | RQ1 | `eval2.py`, `eval_items.py`, `ablation.py` |
 | Table 5 | RQ2 | `eval_quality.py`, `level_a.py` |
-| Table 6, Table 7, Figure 3 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py` |
+| Table 6, Table 7, Figure 4 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py` |
 | Tolerances, supplier list (Section 4.3) | RQ3 | `analysis2.py` |
 | Table 8, held-out months | RQ3 | `test_eval.py` |
 | Section 4.5, rules v2 | RQ3 | `eval_v2.py` (`RULES_VERSION = 2`) |
-| Section 4.6, cost centers | – | `cost_center.py` |
-| Section 4.4, real photographs | RQ2/RQ3 | `upright.py` + `run_paddle.py`, `rules.py`, `items.py` |
+| Section 4.5, cost centers | – | `cost_center.py` |
+| Section 4.4, real photographs | RQ2/RQ3 | `upright.py` + `run_paddle.py`, `run_typhoon2.py`, `rules.py`, `items.py` |
+| Section 4.3, injected errors | RQ3 | `inject_errors.py` |
+| Section 3.7, mutation score | – | `tests/mutation_check.py` |
 | Rules R1–R4 | – | `rules.py`, `items.py`, tested in `tests/test_rules.py` |
 
 ## Run order
