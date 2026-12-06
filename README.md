@@ -23,7 +23,11 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
 | `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` |
 | `src/inject_errors.py` | Injected-error test: changes each digit of each amount of accepted invoices, one at a time, and counts wrong acceptances (Section 4.3; set `S` to the experiment folder and `MR` to the October report) |
-| `data/gate_decisions_dev.csv` | Per-invoice G2 decisions for the development month (invoice number 1–78, level, recognizer, single-item/POS/non-tax flags, accepted, monetarily correct); no amounts or supplier identities |
+| `data/gate_decisions_dev.csv` | Per-invoice G2 decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1) |
+| `data/photo_classification.csv` | The 46 real photographs (Section 4.5): 29 full tax invoices (printed title, machine-printed amounts) and 17 other documents, classified by inspecting each photograph; borderline cases are marked |
+| `data/rerun_2026-12-06.md` | Summary of a complete PaddleOCR re-run (held-out pages, Q2–Q4, photographs) that reproduced the reported M4 results |
+| `src/eval_photos.py`, `photos_upright.py` | Photo evaluation for any OCR folder (frozen or widened R3) and the upright.py driver |
+| `src/heldout_summary.py`, `dev_union.py`, `compare_archive.py` | Table 8 and held-out union; development-set unions; check that a PaddleOCR re-run reproduces archived output |
 | `src/upright.py` | Photo pre-processing: page detection + perspective correction, 90° orientation, deskew (Section 4.5, real photographs) |
 
 ## Data
@@ -69,10 +73,10 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Table 5 | RQ2 | `eval_quality.py`, `level_a.py` |
 | Table 6, Table 7, Figure 4 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py` |
 | Tolerances, supplier list (Section 4.3) | RQ3 | `analysis2.py` |
-| Table 8, held-out months | RQ3 | `test_eval.py` |
+| Table 8, held-out months | RQ3 | `test_eval.py`, `heldout_summary.py` (Table 8 and the either-engine union) |
 | Section 4.6, rules v2 | RQ3 | `eval_v2.py` (`RULES_VERSION = 2`) |
 | Section 4.6, cost centers | – | `cost_center.py` |
-| Section 4.5, real photographs | RQ2/RQ3 | `upright.py` + `run_paddle.py`, `run_typhoon2.py`, `rules.py`, `items.py` |
+| Section 4.5, real photographs | RQ2/RQ3 | `upright.py`, `photos_upright.py`, `run_paddle.py`, `run_typhoon2.py`, `eval_photos.py`; classes in `data/photo_classification.csv` |
 | Section 3.6, re-read cut-off | RQ1 | `threshold_sweep.py` |
 | Section 4.3, injected errors | RQ3 | `inject_errors.py` |
 | Section 3.7, mutation score | – | `tests/mutation_check.py` |

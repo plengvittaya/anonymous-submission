@@ -1,0 +1,47 @@
+photo,class,note
+g-01,other,cash bill
+g-02,tax_invoice,
+g-03,other,"receipt printed ""not a tax invoice"""
+g-04,tax_invoice,
+g-05,tax_invoice,
+g-06,other,abbreviated tax invoice (POS slip); borderline
+g-07,tax_invoice,
+g-08,tax_invoice,second receipt partly on top
+g-09,tax_invoice,
+g-10,other,full tax invoice largely covered by a POS slip; borderline
+g-11,tax_invoice,"dot-matrix print, small; borderline"
+g-12,other,"delivery note, handwritten"
+g-13,other,"delivery note, handwritten"
+g-14,other,handwritten notes
+g-15,other,handwritten notes
+g-16,other,"cash bill, handwritten"
+g-17,other,quotation
+g-18,other,"receipt printed ""not a tax invoice"""
+g-19,other,"cash bill, handwritten"
+g-20,other,"partial printout, title and VAT not visible; borderline"
+g-21,tax_invoice,
+g-22,tax_invoice,
+g-23,other,"cash bill, handwritten"
+g-24,other,"cash bill, handwritten"
+g-25,other,"cash bill, handwritten"
+g-26,other,handwritten form
+g-27,tax_invoice,
+g-28,tax_invoice,"copy (""สำเนา"") of a full tax invoice"
+g-29,tax_invoice,
+g-30,tax_invoice,
+g-31,tax_invoice,
+g-32,tax_invoice,
+g-33,tax_invoice,
+g-34,tax_invoice,
+g-35,tax_invoice,
+g-36,tax_invoice,
+g-37,tax_invoice,
+g-38,tax_invoice,
+g-39,tax_invoice,
+g-40,tax_invoice,same invoice as g-04
+g-41,tax_invoice,same invoice as g-02
+g-42,tax_invoice,
+g-43,tax_invoice,
+g-44,tax_invoice,
+g-45,tax_invoice,
+g-46,tax_invoice,same invoice as g-07
