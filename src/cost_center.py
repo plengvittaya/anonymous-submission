@@ -1,4 +1,4 @@
-"""Section 3.6: held-out coverage by cost center (rules v2). Report rows matched to a scanned page by either recognizer;
+"""Section 4.6: held-out coverage by cost center (rules v2). Report rows matched to a scanned page by either recognizer;
 share of rows and of net value accepted by G2, overall and per site. Two September rows also filed in October are excluded."""
 import sys
 from collections import defaultdict
