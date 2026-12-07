@@ -1,6 +1,9 @@
 data/*
 !data/README.txt
 !data/gate_decisions_dev.csv
+!data/photo_classification.csv
+!data/photo_split.csv
+!data/rerun_2026-12-06.md
 *.png
 *.pdf
 *.xlsx

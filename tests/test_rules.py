@@ -70,8 +70,8 @@ def test_r2_finds_consistent_total_and_vat():
     assert (f["total"], f["vat"], f["base"]) == (1070.0, 70.0, 1000.0)
 
 def test_r2_accepts_satang_rounding():
-    f = rules.extract(invoice(total="159.00", vat="10.40", base="148.60"))   # 159 x 7/107 = 10.402
-    assert f["vat"] == 10.40 and not rules.checks(f)
+    f = rules.extract(invoice(total="251.00", vat="16.42", base="234.58"))   # 251 x 7/107 = 16.4206
+    assert f["vat"] == 16.42 and not rules.checks(f)
 
 def test_r2_rejects_vat_off_by_half_a_baht():
     f = rules.extract(invoice(total="1,070.00", vat="70.50", base="999.50"))
@@ -90,7 +90,7 @@ def test_r3_christian_era_is_converted():
     assert rules.extract(invoice(date="15/10/2026"))["date"] == "15/10/2569"
 
 def test_r3_frozen_rule_encodes_development_months():
-    """Regression test for the hidden dependency found on held-out data (Section 4.4)."""
+    """Regression test for the hidden dependency found on held-out data (Section 3.4)."""
     rules.DATE_MONTHS = (8, 10)
     assert rules.extract(invoice(date="15/05/2569"))["date"] is None
     rules.DATE_MONTHS = (1, 12)
@@ -158,7 +158,7 @@ def test_v2_skips_barcode_that_passes_tax_id_checksum():
     rules.RULES_VERSION = 2
     assert rules.extract(text)["taxid"] == SUPPLIER      # v2 reads the labelled ID
 
-@pytest.mark.xfail(strict=True, reason="known limitation (Section 4.3): G2 checks amounts, not the document title")
+@pytest.mark.xfail(strict=True, reason="known limitation (Section 3.3): G2 checks amounts, not the document title")
 def test_g2_rejects_receipt_marked_not_a_tax_invoice():
     text = invoice().replace("ใบกำกับภาษี/ใบเสร็จรับเงิน", "ใบเสร็จรับเงิน (ไม่ใช่ใบกำกับภาษี)")
     assert not g2(text, [600.0, 400.0])

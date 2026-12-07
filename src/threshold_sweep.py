@@ -1,4 +1,4 @@
-"""Sensitivity of M4 product-code extraction to the re-read confidence cut-off (Section 3.6).
+"""Sensitivity of M4 product-code extraction to the re-read confidence cut-off (Section 2.6).
 Usage: python threshold_sweep.py 0.85 0.70 0.80 0.90 0.95  (set IMG_DIR to the 200-dpi pages; output sweep.json)
 """
 import os,sys,re,json
