@@ -1,4 +1,4 @@
-"""Simple mutation testing for rules R1-R5: each mutant changes one line of src/rules.py or src/items.py,
+"""Simple mutation testing for rules R1-R6: each mutant changes one line of src/rules.py or src/items.py,
 and the unit tests must fail ("kill" the mutant). Usage (from the repository root): python tests/mutation_check.py"""
 import os, shutil, subprocess, sys, tempfile
 
@@ -25,6 +25,9 @@ MUTANTS = [  # (file, original, mutated, description)
     ("rules.py", r're.sub(r"[ \t\-]", "", norm(text))', r're.sub(r"\s", "", norm(text))', "R5: newlines also removed (ID split over lines accepted)"),
     ("rules.py", r're.sub(r"[ \t\-]", "", norm(text))', r're.sub(r"[ \t]", "", norm(text))', "R5: dashes not removed"),
     ("rules.py", "not f.get(\"buyer\")", "f.get(\"buyer\") is False", "R5: missing buyer field passes"),
+    ("rules.py", "if RULE_R6 and f.get(\"notti\"):", "if False:", "R6: gate ignores 'not a tax invoice'"),
+    ("rules.py", r're.sub(r"[\s\u200b', r're.sub(r"[\u200b', "R6: spaces/newlines not removed"),
+    ("rules.py", r'.replace("\u0e4d\u0e32", "\u0e33")', "", "R6: decomposed sara am not composed"),
     ("items.py", "SUM_TOL = 0.06", "SUM_TOL = 1000.0", "R4: sum check always passes"),
     ("items.py", "if abs(s - tgt) < SUM_TOL:\n            return its, True", "if True:\n            return its, True", "R4: no sum check"),
     ("items.py", "return its, False", "return its, True", "R4: never fails"),

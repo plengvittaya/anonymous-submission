@@ -5,7 +5,7 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 ## What is included
 | File | Purpose |
 |---|---|
-| `src/rules.py` | Header extraction and rules R1 (supplier tax-ID checksum), R2 (VAT = 7/107 × total; net = total − VAT), R3 (date) and R5 (the buyer's own 13-digit tax ID is printed on the page, Revenue Code s. 86/4; spaces, tabs and dashes are ignored, and the rule fails closed when `BUYER_TAX_ID` is not set). `RULES_VERSION = 1` reproduces the rules of the paper's main results; `2` enables the post-hoc rules (Thai month names, date/tax ID next to their labels, 885 barcodes skipped), and R5 applies to both; `RULE_R5` switches R5 off to reproduce the earlier R1–R4 gate; `DATE_MONTHS` controls the date range ((1, 12) with B.E. 2568–2570 is the final rule) |
+| `src/rules.py` | Header extraction and rules R1 (supplier tax-ID checksum), R2 (VAT = 7/107 × total; net = total − VAT), R3 (date), R5 (the buyer's own 13-digit tax ID is printed on the page, Revenue Code s. 86/4; spaces, tabs and dashes are ignored, and the rule fails closed when `BUYER_TAX_ID` is not set) and R6 (the page must not say it is not a tax invoice, Revenue Code s. 86/4: after removing whitespace and composing a decomposed sara am, the text must not match `(ไม่|มิ)ใช[่้]?[ใไ]?[บน]?[กค]ำกับ` or contain "NOT A TAX INVOICE"; the title itself is not required). `RULES_VERSION = 1` reproduces the rules of the paper's main results; `2` enables the post-hoc rules (Thai month names, date/tax ID next to their labels, 885 barcodes skipped), and R5 and R6 apply to both; `RULE_R5` and `RULE_R6` switch R5 and R6 off to reproduce the earlier R1–R4 and R1–R5 gates; `DATE_MONTHS` controls the date range ((1, 12) with B.E. 2568–2570 is the final rule) |
 | `src/items.py` | Line-item solver (qty × price − discount = amount) and R4 sum-check |
 | `src/codes.py` | Product-code extraction: text order (M1–M3) and layout-aware M4 |
 | `src/run_*.py` | Recognizers: Tesseract (M1), EasyOCR (M2), PaddleOCR (M3/M4), Typhoon OCR local/API (M6/M7) |
@@ -23,8 +23,9 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
 | `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` |
 | `src/inject_errors.py` | Injected-error test: changes each digit of each amount of accepted invoices, one at a time, and counts wrong acceptances (Section 4.3; set `S` to the experiment folder and `MR` to the October report) |
-| `data/gate_decisions_dev.csv` | Per-invoice G2 (R1–R5) decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1) |
+| `data/gate_decisions_dev.csv` | Per-invoice G2 (R1–R6) decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1); `not_tax_invoice` is 1 for the two documents printed "not a tax invoice", which R6 rejects |
 | `data/photo_classification.csv` | The 46 real photographs (Section 4.5): 29 full tax invoices (printed title, machine-printed amounts) and 17 other documents, classified by inspecting each photograph; borderline cases are marked |
+| `data/rerun_2026-12-10_R6.md` | Effect of adding R6 on the development month (R1–R5 → R1–R6) |
 | `data/rerun_2026-12-09_R5.md` | Summary of the re-scoring of all analyses with the R1–R5 gate (the numbers in the paper) |
 | `data/rerun_2026-12-06.md` | Earlier summary of a complete PaddleOCR re-run (pages of the two further months, Q2–Q4, photographs) under the R1–R4 gate; superseded by the R1–R5 numbers |
 | `src/eval_photos.py`, `photos_upright.py` | Photo evaluation for any OCR folder (first narrow or widened R3 date window) and the upright.py driver |
@@ -43,14 +44,14 @@ The invoices are real business documents of a partner company and cannot be rele
 Scripts are run from `src/` and expect the data under `src/data/` (or set `DATA_DIR`). Set the environment variable `BUYER_TAX_ID` to your own company's tax ID: it is excluded from the supplier search (R1) and must be printed on the page (R5). If it is not set, R5 rejects every page (fail closed). The ID is read from the environment only and is never stored in this repository.
 
 ## Tests
-`tests/test_rules.py` checks rules R1–R5 and gate G2 on synthetic text only (no company data; the buyer and supplier tax IDs in the tests are made-up IDs with valid check digits):
-checksum, VAT rounding, Buddhist Era dates, item sums, fail-closed behaviour, the barcode that passes the tax-ID checksum, the first narrow date window found on the two further months (Section 4.4), and R5 (buyer ID found or missing; spaces, dashes, tabs and Thai digits; an ID split over two lines or with one wrong digit is rejected; fail closed when `BUYER_TAX_ID` is empty; the buyer ID is still excluded from the supplier search; v2 also applies R5; G2 rejects an invoice issued to another buyer).
-`tests/mutation_check.py` changes one line of the rules at a time (24 mutants, 7 of them for R5) and checks that the tests fail; the current score is 23/24. The surviving mutant (allowing day 32) reflects the missing calendar check below. Each mutant runs pytest inside its own temporary folder with `--rootdir`, after a baseline check that the unmutated code passes, so that a pytest start-up error cannot be counted as a killed mutant.
-Two known limitations are kept as expected failures (`xfail`): R3 does not check the calendar (e.g. 31/02), and G2 does not read the document title ("not a tax invoice", Section 4.3).
+`tests/test_rules.py` checks rules R1–R6 and gate G2 on synthetic text only (no company data; the buyer and supplier tax IDs in the tests are made-up IDs with valid check digits):
+checksum, VAT rounding, Buddhist Era dates, item sums, fail-closed behaviour, the barcode that passes the tax-ID checksum, the first narrow date window found on the two further months (Section 4.4), and R5 (buyer ID found or missing; spaces, dashes, tabs and Thai digits; an ID split over two lines or with one wrong digit is rejected; fail closed when `BUYER_TAX_ID` is empty; the buyer ID is still excluded from the supplier search; v2 also applies R5; G2 rejects an invoice issued to another buyer) and R6 ("not a tax invoice" in Thai and English, with spaces, line breaks, zero-width spaces, a decomposed sara am and the OCR variants ใช้/ใช, a dropped final vowel and ก read as ค; ordinary invoices and receipts, and "มิใช่" in other phrases, pass; the title is not required; v2 also applies R6).
+`tests/mutation_check.py` changes one line of the rules at a time (27 mutants, 7 of them for R5 and 3 for R6) and checks that the tests fail; the current score is 26/27. The surviving mutant (allowing day 32) reflects the missing calendar check below. Each mutant runs pytest inside its own temporary folder with `--rootdir`, after a baseline check that the unmutated code passes, so that a pytest start-up error cannot be counted as a killed mutant.
+One known limitation is kept as an expected failure (`xfail`): R3 does not check the calendar (e.g. 31/02). The former second `xfail` (G2 did not read "not a tax invoice", Section 4.3) now passes with R6.
 ```
 pip install pytest
-pytest -q                       # 51 passed, 2 xfailed (test_rules.py: 48 = 46 + 2 xfailed; test_upright.py: 5)
-python tests/mutation_check.py  # mutation score 23/24
+pytest -q                       # 71 passed, 1 xfailed (test_rules.py: 67 = 66 + 1 xfailed; test_upright.py: 5)
+python tests/mutation_check.py  # mutation score 26/27
 ```
 The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 
@@ -62,13 +63,14 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | FR3 | Date is a valid Buddhist Era date | R3 | `rules.find_date(_v2)` | `test_r3_*`, Table 8 |
 | FR4 | Line items add up to the total or net amount | R4 | `items.reconcile` | `test_r4_*` |
 | FR5 | The invoice is issued to the buyer: the buyer's own tax ID is printed on the page | R5 | `rules.extract(_v2)` (`buyer`), `rules.checks` | `test_r5_*`, `test_g2_rejects_*buyer*` |
-| FR6 | Accept only if R1–R5 all pass; otherwise send to review (fail closed) | G2 | `gate_eval.py` | `test_g2_*`, Tables 6–8 |
+| FR6 | The document does not say it is not a tax invoice | R6 | `rules.not_tax_invoice`, `rules.extract(_v2)` (`notti`), `rules.checks` | `test_r6_*`, `test_g2_rejects_receipt_marked_not_a_tax_invoice` |
+| FR7 | Accept only if R1–R6 all pass; otherwise send to review (fail closed) | G2 | `gate_eval.py` | `test_g2_*`, Tables 6–8 |
 | NFR1 | No accepted invoice with a monetary error | G2 | – | Tables 6–8 (lower 95% bounds) |
 | NFR2 | Supplier and price data can stay on premises | M7 (local VLM) | `run_typhoon2.py` | Table 4, Section 3.11 |
 | NFR3 | Runs without a GPU | M4 (CPU) | `run_paddle.py`, `codes.py` | Table 4 (time) |
 | NFR4 | Every result is reproducible | `RULES_VERSION` flag, seeded degradation | `rules.py`, `degrade.py` | this README |
 | NFR5 | Every decision can be audited | OCR output stored as JSON | `run_*.py` | `data/README.txt` |
-| Gap | Reject documents titled "not a tax invoice"; check the calendar date | – | – | `xfail` tests |
+| Gap | Check the calendar date | – | – | `xfail` test |
 
 ## Traceability: paper results and scripts
 | Paper | Research question | Script(s) |
@@ -86,7 +88,7 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Section 3.6, re-read cut-off | RQ1 | `threshold_sweep.py` |
 | Section 4.3, injected errors | RQ3 | `inject_errors.py` |
 | Section 3.7, mutation score | – | `tests/mutation_check.py` |
-| Rules R1–R5 | – | `rules.py`, `items.py`, tested in `tests/test_rules.py` |
+| Rules R1–R6 | – | `rules.py`, `items.py`, tested in `tests/test_rules.py` |
 
 ## Run order
 ```

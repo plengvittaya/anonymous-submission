@@ -1,4 +1,4 @@
-"""Unit tests for the accounting rules R1-R5 and the G2 gate.
+"""Unit tests for the accounting rules R1-R6 and the G2 gate.
 
 All inputs are synthetic; no company data is used. Run from the repository root:
     pip install pytest && pytest -q
@@ -26,11 +26,12 @@ BARCODE = make_taxid("885123456789")    # EAN-13-like code that also passes the 
 
 @pytest.fixture(autouse=True)
 def reset_rules():
-    v, m, b, r5 = rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5
+    v, m, b, r5, r6 = rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5, rules.RULE_R6
     rules.BUYER_TAXID = BUYER
     rules.RULE_R5 = True
+    rules.RULE_R6 = True
     yield
-    rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5 = v, m, b, r5
+    rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5, rules.RULE_R6 = v, m, b, r5, r6
 
 
 def invoice(total="1,070.00", vat="70.00", base="1,000.00", date="15/10/2569", taxid=SUPPLIER, extra="", buyer=BUYER):
@@ -180,7 +181,47 @@ def test_r5_missing_buyer_field_fails_closed():
     assert R5_MSG in rules.checks(f)
 
 
-# ---------------- G2 = R1-R5, fail closed ----------------
+# ---------------- R6: page printed "not a tax invoice" (Revenue Code s.86/4) ----------------
+R6_MSG = "ระบุว่าไม่ใช่ใบกำกับภาษี (R6)"
+
+@pytest.mark.parametrize("title", [
+    "ไม่ใช่ ใบกำกับภาษี",
+    "มิใช่ใบกำกับภาษี",
+    "ไม่ใช่ใบก\u0e4d\u0e32กับภาษี",      # sara am typed as nikhahit + sara aa (decomposed)
+    "ไม่ใช้ใบกำกับภาษี",                    # OCR: wrong tone mark
+    "ไม่ใชใบกำกับภาษ",                      # OCR: tone mark and final vowel dropped
+    "ไม่ใช่ใบคำกับภาษี",                    # OCR: ก read as ค
+    "ไม่ใช่\u200bใบกำกับภาษี",             # zero-width space between words
+    "NOT A TAX INVOICE",
+    "Not a tax\ninvoice",
+])
+def test_r6_catches_not_a_tax_invoice(title):
+    assert rules.not_tax_invoice(title)
+    f = rules.extract(invoice(extra=title + "\n"))
+    assert f["notti"] is True and R6_MSG in rules.checks(f)
+
+@pytest.mark.parametrize("text", ["ใบกำกับภาษี", "ใบเสร็จรับเงิน", "ผู้รับเงินมิใช่ผู้จ่าย", "TAX INVOICE", "", None])
+def test_r6_passes_ordinary_pages(text):
+    assert not rules.not_tax_invoice(text)
+
+def test_r6_passes_ordinary_invoice():
+    f = rules.extract(invoice())
+    assert f["notti"] is False and R6_MSG not in rules.checks(f)
+
+def test_r6_does_not_need_the_title():
+    text = invoice().replace("ใบกำกับภาษี/ใบเสร็จรับเงิน\n", "")
+    assert not rules.checks(rules.extract(text))
+
+def test_r6_can_be_switched_off():
+    rules.RULE_R6 = False
+    assert not rules.checks(rules.extract(invoice(extra="ไม่ใช่ใบกำกับภาษี\n")))
+
+def test_r6_applies_to_rules_v2():
+    rules.RULES_VERSION = 2
+    assert R6_MSG in rules.checks(rules.extract(invoice(extra="มิใช่ใบกำกับภาษี\n")))
+
+
+# ---------------- G2 = R1-R6, fail closed ----------------
 def test_g2_accepts_consistent_invoice():
     assert g2(invoice(), [600.0, 400.0])
 
@@ -219,7 +260,6 @@ def test_v2_skips_barcode_that_passes_tax_id_checksum():
     rules.RULES_VERSION = 2
     assert rules.extract(text)["taxid"] == SUPPLIER      # v2 reads the labelled ID
 
-@pytest.mark.xfail(strict=True, reason="known limitation (Section 4.3): G2 checks amounts, not the document title")
-def test_g2_rejects_receipt_marked_not_a_tax_invoice():
+def test_g2_rejects_receipt_marked_not_a_tax_invoice():   # R6
     text = invoice().replace("ใบกำกับภาษี/ใบเสร็จรับเงิน", "ใบเสร็จรับเงิน (ไม่ใช่ใบกำกับภาษี)")
     assert not g2(text, [600.0, 400.0])

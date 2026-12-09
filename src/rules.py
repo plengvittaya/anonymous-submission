@@ -3,6 +3,16 @@ import os, re
 
 BUYER_TAXID = os.environ.get("BUYER_TAX_ID", "")  # buyer (own company) tax ID, excluded from supplier search
 RULE_R5 = True  # R5: the buyer's own tax ID must be printed on the page (header rule, part of G0/G2)
+RULE_R6 = True  # R6: reject a page that prints "not a tax invoice" (Revenue Code s.86/4; header rule, part of G0/G2)
+NOT_TAX_INVOICE = re.compile(r"(ไม่|มิ)ใช[่้]?[ใไ]?[บน]?[กค]ำกับ|NOTATAXINVOICE|NOTTAXINVOICE", re.I)  # OCR-tolerant
+
+
+def not_tax_invoice(text):
+    """R6: True if the page says it is not a tax invoice (whitespace removed, decomposed sara am composed)."""
+    s = re.sub(r"[\s\u200b\u200c\u200d\ufeff]+", "", (text or "").replace("\u0e4d\u0e32", "\u0e33"))
+    return bool(NOT_TAX_INVOICE.search(s))
+
+
 THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 MONTHS = [None, "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
 
@@ -89,6 +99,7 @@ def extract(text):
     total, vat, base = find_vat_total(text)
     f = {"taxid": find_taxid(text), "date": find_date(text), "total": total, "vat": vat, "base": base}
     f["buyer"] = BUYER_TAXID != "" and BUYER_TAXID in re.sub(r"[ \t\-]", "", norm(text))
+    f["notti"] = not_tax_invoice(text)
     return f
 
 
@@ -105,6 +116,8 @@ def checks(f):
         probs.append("ไม่พบวันที่")
     if RULE_R5 and not f.get("buyer"):
         probs.append("ไม่พบเลขผู้ซื้อ (R5)")
+    if RULE_R6 and f.get("notti"):
+        probs.append("ระบุว่าไม่ใช่ใบกำกับภาษี (R6)")
     return probs
 
 
@@ -166,4 +179,5 @@ def extract_v2(text):
     total, vat, base = find_vat_total(text)
     f = {"taxid": find_taxid_v2(text), "date": find_date_v2(text), "total": total, "vat": vat, "base": base}
     f["buyer"] = BUYER_TAXID != "" and BUYER_TAXID in re.sub(r"[ \t\-]", "", norm(text))
+    f["notti"] = not_tax_invoice(text)
     return f

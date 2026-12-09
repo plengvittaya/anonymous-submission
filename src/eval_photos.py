@@ -1,6 +1,6 @@
 """Rerun (2026-12-06): photo evaluation, same logic as รอบรวม_M0-M5/eval_photos_m7.py, for any OCR folder
 (PaddleOCR line JSON -> rowtext, as in test_eval.page_text). Usage: python eval_photos.py <ocr_dir> <out.json> [widen]
-accepted = G2 (R1-R3 and R5 header rules and R4 sum-check); amounts checked against the Aug/Sep/Oct reports (base & VAT)
+accepted = G2 (R1-R3, R5 and R6 header rules and R4 sum-check); amounts checked against the Aug/Sep/Oct reports (base & VAT)
 and the October ground truth B (total & VAT)."""
 import json, glob, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

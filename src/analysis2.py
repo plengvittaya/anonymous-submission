@@ -27,7 +27,7 @@ def evaluate(eng, root, vat_tol=0.06, sum_tol=0.06, master=False):
             known = {x for j, x in enumerate(GT_TAX) if j != i and rules.taxid_valid(x)}   # suppliers seen in OTHER invoices
             cand = [k for k in known if tax and len(tax) == 13 and sum(a != c for a, c in zip(tax, k)) <= 2]
             if len(cand) == 1: tax, tax_ok_rule, recovered = cand[0], True, True
-        hdr = tax_ok_rule and f.get("total") is not None and f.get("vat") is not None and bool(f.get("date")) and (not rules.RULE_R5 or bool(f.get("buyer")))
+        hdr = tax_ok_rule and f.get("total") is not None and f.get("vat") is not None and bool(f.get("date")) and (not rules.RULE_R5 or bool(f.get("buyer"))) and not (rules.RULE_R6 and f.get("notti"))
         its, _ = I.extract(t); sum_ok = False
         for tg in [x for x in (f.get("total"), f.get("base")) if x is not None]:
             its2, ok = I.reconcile(its, tg, tg)
