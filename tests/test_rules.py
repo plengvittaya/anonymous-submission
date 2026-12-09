@@ -1,4 +1,4 @@
-"""Unit tests for the accounting rules R1-R4 and the G2 gate.
+"""Unit tests for the accounting rules R1-R5 and the G2 gate.
 
 All inputs are synthetic; no company data is used. Run from the repository root:
     pip install pytest && pytest -q
@@ -26,15 +26,16 @@ BARCODE = make_taxid("885123456789")    # EAN-13-like code that also passes the 
 
 @pytest.fixture(autouse=True)
 def reset_rules():
-    v, m, b = rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID
+    v, m, b, r5 = rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5
     rules.BUYER_TAXID = BUYER
+    rules.RULE_R5 = True
     yield
-    rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID = v, m, b
+    rules.RULES_VERSION, rules.DATE_MONTHS, rules.BUYER_TAXID, rules.RULE_R5 = v, m, b, r5
 
 
-def invoice(total="1,070.00", vat="70.00", base="1,000.00", date="15/10/2569", taxid=SUPPLIER, extra=""):
+def invoice(total="1,070.00", vat="70.00", base="1,000.00", date="15/10/2569", taxid=SUPPLIER, extra="", buyer=BUYER):
     return (f"ใบกำกับภาษี/ใบเสร็จรับเงิน\nเลขประจำตัวผู้เสียภาษี {taxid}\nวันที่ {date}\n"
-            f"ผู้ซื้อ เลขประจำตัวผู้เสียภาษี {BUYER}\n{extra}"
+            f"ผู้ซื้อ เลขประจำตัวผู้เสียภาษี {buyer}\n{extra}"
             f"มูลค่าสินค้า {base}\nภาษีมูลค่าเพิ่ม {vat}\nรวมทั้งสิ้น {total}\n")
 
 
@@ -89,8 +90,8 @@ def test_r3_buddhist_era_date():
 def test_r3_christian_era_is_converted():
     assert rules.extract(invoice(date="15/10/2026"))["date"] == "15/10/2569"
 
-def test_r3_frozen_rule_encodes_development_months():
-    """Regression test for the hidden dependency found on held-out data (Section 4.4)."""
+def test_r3_first_date_window_encodes_development_months():
+    """Regression test for the hidden dependency found on the two further months (Section 4.4)."""
     rules.DATE_MONTHS = (8, 10)
     assert rules.extract(invoice(date="15/05/2569"))["date"] is None
     rules.DATE_MONTHS = (1, 12)
@@ -126,7 +127,60 @@ def test_r4_drops_one_extra_row_such_as_a_discount_line():
     assert ok and len(its) == 2
 
 
-# ---------------- G2 = R1-R4, fail closed ----------------
+# ---------------- R5: buyer's own tax ID printed on the page ----------------
+R5_MSG = "ไม่พบเลขผู้ซื้อ (R5)"
+
+def test_r5_buyer_found():
+    f = rules.extract(invoice())
+    assert f["buyer"] is True and not rules.checks(f)
+
+def test_r5_rejects_page_without_buyer_id():
+    f = rules.extract(invoice(buyer="-"))
+    assert f["buyer"] is False and R5_MSG in rules.checks(f)
+
+@pytest.mark.parametrize("fmt", [
+    lambda b: f"{b[0]} {b[1:5]} {b[5:10]} {b[10:12]} {b[12]}",      # spaced, as printed on many forms
+    lambda b: f"{b[0]}-{b[1:5]}-{b[5:10]}-{b[10:12]}-{b[12]}",      # dashed
+    lambda b: f"{b[:6]}\t{b[6:]}",                                   # tab from OCR layout
+])
+def test_r5_ignores_spaces_tabs_and_dashes(fmt):
+    assert rules.extract(invoice(buyer=fmt(BUYER)))["buyer"]
+
+def test_r5_reads_thai_digits():
+    thai = BUYER.translate(str.maketrans("0123456789", "๐๑๒๓๔๕๖๗๘๙"))
+    assert rules.extract(invoice(buyer=thai))["buyer"]
+
+def test_r5_id_split_over_two_lines_is_not_found():
+    assert not rules.extract(invoice(buyer=BUYER[:6] + "\n" + BUYER[6:]))["buyer"]
+
+def test_r5_one_wrong_digit_is_rejected():
+    bad = BUYER[:5] + str((int(BUYER[5]) + 1) % 10) + BUYER[6:]
+    assert R5_MSG in rules.checks(rules.extract(invoice(buyer=bad)))
+
+def test_r5_fails_closed_when_buyer_id_is_not_configured():
+    rules.BUYER_TAXID = ""
+    f = rules.extract(invoice())
+    assert f["buyer"] is False and R5_MSG in rules.checks(f)
+
+def test_r5_buyer_id_is_still_excluded_from_supplier_search():
+    f = rules.extract(invoice(taxid="-"))
+    assert f["buyer"] and f["taxid"] is None
+
+def test_r5_can_be_switched_off():
+    rules.RULE_R5 = False
+    assert not rules.checks(rules.extract(invoice(buyer="-")))
+
+def test_r5_applies_to_rules_v2():
+    rules.RULES_VERSION = 2
+    assert rules.extract(invoice())["buyer"]
+    assert R5_MSG in rules.checks(rules.extract(invoice(buyer="-")))
+
+def test_r5_missing_buyer_field_fails_closed():
+    f = rules.extract(invoice()); del f["buyer"]
+    assert R5_MSG in rules.checks(f)
+
+
+# ---------------- G2 = R1-R5, fail closed ----------------
 def test_g2_accepts_consistent_invoice():
     assert g2(invoice(), [600.0, 400.0])
 
@@ -142,6 +196,13 @@ def test_g2_rejects_when_an_item_is_missed():
 def test_g2_rejects_missing_date():
     assert not g2(invoice(date="--"), [600.0, 400.0])
 
+def test_g2_rejects_page_without_buyer_id():
+    assert not g2(invoice(buyer="-"), [600.0, 400.0])
+
+def test_g2_rejects_invoice_issued_to_another_buyer():
+    other = make_taxid("010555599990")
+    assert not g2(invoice(buyer=other), [600.0, 400.0])
+
 def test_g2_rejects_invalid_supplier_tax_id():
     bad = SUPPLIER[:-1] + str((int(SUPPLIER[-1]) + 1) % 10)
     assert not g2(invoice(taxid=bad), [600.0, 400.0])
@@ -154,7 +215,7 @@ def test_v2_skips_barcode_that_passes_tax_id_checksum():
     assert rules.taxid_valid(BARCODE)
     text = f"{BARCODE} สินค้า\n" + invoice()
     rules.RULES_VERSION = 1
-    assert rules.extract(text)["taxid"] == BARCODE       # frozen v1 can be fooled
+    assert rules.extract(text)["taxid"] == BARCODE       # v1 can be fooled
     rules.RULES_VERSION = 2
     assert rules.extract(text)["taxid"] == SUPPLIER      # v2 reads the labelled ID
 

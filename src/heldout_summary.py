@@ -1,11 +1,11 @@
-"""Rerun (2026-12-06): Table 8 numbers from test_eval.run, frozen and widened R3, with the Sep duplicate rows {35, 76}
+"""Rerun (2026-12-06): Table 8 numbers from test_eval.run, narrow (first) and widened R3 date window, with the Sep duplicate rows {35, 76}
 excluded as in eval_v2/cost_center; plus the either-engine union (M4 or M7) and agreement on pages both accepted."""
 import sys, json
 sys.path.insert(0, ".")
 import rules, test_eval as T
 DUP = {"sep": {35, 76}, "aug": set()}
 res = {}
-for setting, months in (("frozen", (8, 10)), ("widened", (1, 12))):
+for setting, months in (("narrow", (8, 10)), ("widened", (1, 12))):
     rules.DATE_MONTHS = months
     acc = {}
     for eng, lab in (("paddle", "M4"), ("typhoon2", "M7")):

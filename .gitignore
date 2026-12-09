@@ -4,6 +4,7 @@ data/*
 !data/photo_classification.csv
 !data/photo_split.csv
 !data/rerun_2026-12-06.md
+!data/rerun_2026-12-09_R5.md
 *.png
 *.pdf
 *.xlsx

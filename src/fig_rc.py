@@ -11,8 +11,8 @@ for ax, lv in zip(axes, ("Q1", "Q4")):
         for k, x in enumerate(r, 1):
             w += wrong(x); xs.append(100 * k / n); ys.append(100 * w / k)
         ax.plot(xs, ys, color=col, lw=0.8, label=lab)
-    for sel, m, col, lab in ((lambda x: x["hdr"], "s", "#2b4c6f", "G0: R1–R3"), (lambda x: x["sum"], "^", "#c0504d", "G1: R4 sum-check"),
-                             (lambda x: x["hdr"] and x["sum"], "o", "#2e7d32", "G2: R1–R4")):
+    for sel, m, col, lab in ((lambda x: x["hdr"], "s", "#2b4c6f", "G0: R1–R3, R5"), (lambda x: x["sum"], "^", "#c0504d", "G1: R4 sum-check"),
+                             (lambda x: x["hdr"] and x["sum"], "o", "#2e7d32", "G2: R1–R5")):
         A = [x for x in L if sel(x)]
         ax.plot(100 * len(A) / n, 100 * sum(wrong(x) for x in A) / len(A), m, color=col, ms=4, label=lab, zorder=5)
     ax.set_title(f"M4, {lv}", fontsize=6.5); ax.set_xlim(0, 100); ax.set_ylim(-5, 105); ax.set_xlabel("Coverage (%)")

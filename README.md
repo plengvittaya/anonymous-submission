@@ -5,7 +5,7 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 ## What is included
 | File | Purpose |
 |---|---|
-| `src/rules.py` | Header extraction and rules R1 (tax-ID checksum), R2 (VAT = 7/107 × total; net = total − VAT), R3 (date). `RULES_VERSION = 1` reproduces the frozen rules; `2` enables the post-hoc rules (Thai month names, date/tax ID next to their labels, 885 barcodes skipped); `DATE_MONTHS` controls the date range |
+| `src/rules.py` | Header extraction and rules R1 (supplier tax-ID checksum), R2 (VAT = 7/107 × total; net = total − VAT), R3 (date) and R5 (the buyer's own 13-digit tax ID is printed on the page, Revenue Code s. 86/4; spaces, tabs and dashes are ignored, and the rule fails closed when `BUYER_TAX_ID` is not set). `RULES_VERSION = 1` reproduces the rules of the paper's main results; `2` enables the post-hoc rules (Thai month names, date/tax ID next to their labels, 885 barcodes skipped), and R5 applies to both; `RULE_R5` switches R5 off to reproduce the earlier R1–R4 gate; `DATE_MONTHS` controls the date range ((1, 12) with B.E. 2568–2570 is the final rule) |
 | `src/items.py` | Line-item solver (qty × price − discount = amount) and R4 sum-check |
 | `src/codes.py` | Product-code extraction: text order (M1–M3) and layout-aware M4 |
 | `src/run_*.py` | Recognizers: Tesseract (M1), EasyOCR (M2), PaddleOCR (M3/M4), Typhoon OCR local/API (M6/M7) |
@@ -15,38 +15,42 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/analysis2.py` | Supplier master-list simulation, tolerance sensitivity, error taxonomy |
 | `src/ablation.py` | Incremental ablation of M4 |
 | `src/threshold_sweep.py` | Sensitivity of M4 to the re-read confidence cut-off (0.70–0.95, Section 3.6) |
-| `src/test_eval.py`, `eval_v2.py` | Held-out test (August/September) against the manual reports; rules v1 vs v2 |
+| `src/test_eval.py`, `eval_v2.py` | The two further months (August/September) against the manual reports; rules v1 vs v2 |
 | `src/build_adj.py` | Double-entry ground truth: manual report (entry A) vs. image transcription (entry B), list of disagreements for adjudication |
 | `src/run_typhoon2_lp.py` | Typhoon OCR 2 with token log-probabilities, temperature 0 (confidence baseline, run-to-run variation) |
 | `src/lp_gate.py` | Typhoon OCR 2 token log-probability gates vs. G2, and run-to-run comparison (Table 7) |
-| `src/cost_center.py` | Held-out coverage by cost center, rules v2 (Section 4.6) |
+| `src/cost_center.py` | Coverage of the two further months by cost center, rules v2 (Section 4.6) |
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
 | `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` |
 | `src/inject_errors.py` | Injected-error test: changes each digit of each amount of accepted invoices, one at a time, and counts wrong acceptances (Section 4.3; set `S` to the experiment folder and `MR` to the October report) |
-| `data/gate_decisions_dev.csv` | Per-invoice G2 decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1) |
+| `data/gate_decisions_dev.csv` | Per-invoice G2 (R1–R5) decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1) |
 | `data/photo_classification.csv` | The 46 real photographs (Section 4.5): 29 full tax invoices (printed title, machine-printed amounts) and 17 other documents, classified by inspecting each photograph; borderline cases are marked |
-| `data/rerun_2026-12-06.md` | Summary of a complete PaddleOCR re-run (held-out pages, Q2–Q4, photographs) that reproduced the reported M4 results |
-| `src/eval_photos.py`, `photos_upright.py` | Photo evaluation for any OCR folder (frozen or widened R3) and the upright.py driver |
-| `src/heldout_summary.py`, `dev_union.py`, `compare_archive.py` | Table 8 and held-out union; development-set unions; check that a PaddleOCR re-run reproduces archived output |
+| `data/rerun_2026-12-09_R5.md` | Summary of the re-scoring of all analyses with the R1–R5 gate (the numbers in the paper) |
+| `data/rerun_2026-12-06.md` | Earlier summary of a complete PaddleOCR re-run (pages of the two further months, Q2–Q4, photographs) under the R1–R4 gate; superseded by the R1–R5 numbers |
+| `src/eval_photos.py`, `photos_upright.py` | Photo evaluation for any OCR folder (first narrow or widened R3 date window) and the upright.py driver |
+| `src/heldout_summary.py`, `dev_union.py`, `compare_archive.py` | Table 8 and the either-engine union for the two further months; development-set unions; check that a PaddleOCR re-run reproduces archived output |
 | `src/upright.py` | Photo pre-processing: page detection + perspective correction, 90° orientation, deskew (Section 4.5, real photographs) |
-| `src/photos_rectify.py`, `src/make_photo_split.py`, `data/photo_split.csv` | Exploratory follow-up to Section 4.5 (7 Dec 2026): an edge-based page rectifier developed on a seeded split-half of the 29 invoice photographs (dev 13 / test 13 invoice groups, seed 20261207) and run once on the test half. It gave no gain over `upright.py` (4 of 11 unexposed test photographs accepted by both; dev 4 of 13 by both) |
+| `src/photos_rectify.py`, `src/make_photo_split.py`, `data/photo_split.csv` | Exploratory follow-up to Section 4.5 (7 Dec 2026): an edge-based page rectifier developed on a seeded split-half of the 29 invoice photographs (dev 13 / test 13 invoice groups, seed 20261207) and run once on the test half. It gave no gain over `upright.py` (with R1–R5, 3 of 11 unexposed test photographs accepted by both; dev 4 of 13 by both) |
+
+## Note on the two further months
+August and September were scored after the rules had been developed on October. The widened date window (R3) and R5 were set after these months had been seen, so they are not an independent test (Section 4.4); the paper calls them the two further months.
 
 ## Data
 The invoices are real business documents of a partner company and cannot be released. Supplier names and tax IDs are confidential.
 `data/` describes the expected layout: `pages/g-XX.png` (200-dpi grayscale pages), `q/Q2–Q4/` (degraded copies),
-`ocr_<engine>/pXX.json` (OCR output with `text`, `sec`, and for PaddleOCR `lines` with `box` and `conf`), `data.py` (ground-truth list `B` of invoices: pages, date, invoice no., supplier, tax ID, net, VAT, total, line items), `reports/` (the company's monthly purchase-tax reports, .xlsx) and `test/<month>/` (held-out pages and OCR outputs).
+`ocr_<engine>/pXX.json` (OCR output with `text`, `sec`, and for PaddleOCR `lines` with `box` and `conf`), `data.py` (ground-truth list `B` of invoices: pages, date, invoice no., supplier, tax ID, net, VAT, total, line items), `reports/` (the company's monthly purchase-tax reports, .xlsx) and `test/<month>/` (pages and OCR outputs of the two further months).
 
-Scripts are run from `src/` and expect the data under `src/data/` (or set `DATA_DIR`). Set `BUYER_TAX_ID` to your own company's tax ID so that it is not taken as the supplier's.
+Scripts are run from `src/` and expect the data under `src/data/` (or set `DATA_DIR`). Set the environment variable `BUYER_TAX_ID` to your own company's tax ID: it is excluded from the supplier search (R1) and must be printed on the page (R5). If it is not set, R5 rejects every page (fail closed). The ID is read from the environment only and is never stored in this repository.
 
 ## Tests
-`tests/test_rules.py` checks rules R1–R4 and gate G2 on synthetic text only (no company data):
-checksum, VAT rounding, Buddhist Era dates, item sums, fail-closed behaviour, the barcode that passes the tax-ID checksum, and the frozen date rule found on held-out data (Section 4.4).
-`tests/mutation_check.py` changes one line of the rules at a time (17 mutants) and checks that the tests fail; the current score is 16/17. The surviving mutant (allowing day 32) reflects the missing calendar check below.
+`tests/test_rules.py` checks rules R1–R5 and gate G2 on synthetic text only (no company data; the buyer and supplier tax IDs in the tests are made-up IDs with valid check digits):
+checksum, VAT rounding, Buddhist Era dates, item sums, fail-closed behaviour, the barcode that passes the tax-ID checksum, the first narrow date window found on the two further months (Section 4.4), and R5 (buyer ID found or missing; spaces, dashes, tabs and Thai digits; an ID split over two lines or with one wrong digit is rejected; fail closed when `BUYER_TAX_ID` is empty; the buyer ID is still excluded from the supplier search; v2 also applies R5; G2 rejects an invoice issued to another buyer).
+`tests/mutation_check.py` changes one line of the rules at a time (24 mutants, 7 of them for R5) and checks that the tests fail; the current score is 23/24. The surviving mutant (allowing day 32) reflects the missing calendar check below. Each mutant runs pytest inside its own temporary folder with `--rootdir`, after a baseline check that the unmutated code passes, so that a pytest start-up error cannot be counted as a killed mutant.
 Two known limitations are kept as expected failures (`xfail`): R3 does not check the calendar (e.g. 31/02), and G2 does not read the document title ("not a tax invoice", Section 4.3).
 ```
 pip install pytest
-pytest -q                       # 36 passed, 2 xfailed (test_rules.py: 31 + 2 xfailed; test_upright.py: 5)
-python tests/mutation_check.py  # mutation score 16/17
+pytest -q                       # 51 passed, 2 xfailed (test_rules.py: 48 = 46 + 2 xfailed; test_upright.py: 5)
+python tests/mutation_check.py  # mutation score 23/24
 ```
 The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 
@@ -57,7 +61,8 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | FR2 | VAT equals total × 7/107 within 0.06 baht | R2 | `rules.find_vat_total` | `test_r2_*` |
 | FR3 | Date is a valid Buddhist Era date | R3 | `rules.find_date(_v2)` | `test_r3_*`, Table 8 |
 | FR4 | Line items add up to the total or net amount | R4 | `items.reconcile` | `test_r4_*` |
-| FR5 | Accept only if R1–R4 all pass; otherwise send to review (fail closed) | G2 | `gate_eval.py` | `test_g2_*`, Tables 6–8 |
+| FR5 | The invoice is issued to the buyer: the buyer's own tax ID is printed on the page | R5 | `rules.extract(_v2)` (`buyer`), `rules.checks` | `test_r5_*`, `test_g2_rejects_*buyer*` |
+| FR6 | Accept only if R1–R5 all pass; otherwise send to review (fail closed) | G2 | `gate_eval.py` | `test_g2_*`, Tables 6–8 |
 | NFR1 | No accepted invoice with a monetary error | G2 | – | Tables 6–8 (lower 95% bounds) |
 | NFR2 | Supplier and price data can stay on premises | M7 (local VLM) | `run_typhoon2.py` | Table 4, Section 3.11 |
 | NFR3 | Runs without a GPU | M4 (CPU) | `run_paddle.py`, `codes.py` | Table 4 (time) |
@@ -74,14 +79,14 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Table 5 | RQ2 | `eval_quality.py`, `level_a.py` |
 | Table 6, Table 7, Figure 4 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py` |
 | Tolerances, supplier list (Section 4.3) | RQ3 | `analysis2.py` |
-| Table 8, held-out months | RQ3 | `test_eval.py`, `heldout_summary.py` (Table 8 and the either-engine union) |
+| Table 8, two further months | RQ3 | `test_eval.py`, `heldout_summary.py` (Table 8 and the either-engine union) |
 | Section 4.6, rules v2 | RQ3 | `eval_v2.py` (`RULES_VERSION = 2`) |
 | Section 4.6, cost centers | – | `cost_center.py` |
 | Section 4.5, real photographs | RQ2/RQ3 | `upright.py`, `photos_upright.py`, `run_paddle.py`, `run_typhoon2.py`, `eval_photos.py`; classes in `data/photo_classification.csv` |
 | Section 3.6, re-read cut-off | RQ1 | `threshold_sweep.py` |
 | Section 4.3, injected errors | RQ3 | `inject_errors.py` |
 | Section 3.7, mutation score | – | `tests/mutation_check.py` |
-| Rules R1–R4 | – | `rules.py`, `items.py`, tested in `tests/test_rules.py` |
+| Rules R1–R5 | – | `rules.py`, `items.py`, tested in `tests/test_rules.py` |
 
 ## Run order
 ```

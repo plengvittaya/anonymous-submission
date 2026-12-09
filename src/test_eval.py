@@ -1,5 +1,5 @@
-"""Held-out test (Aug part 1 + Sep 2569): page-level G2 gate, checked against the company's manual purchase-tax report.
-Rules/code frozen from the October development run. Usage: python test_eval.py <engine> [<engine> ...]"""
+"""Two further months (Aug part 1 + Sep 2569): page-level G2 gate, checked against the company's manual purchase-tax report.
+Code from the October development run; the widened date window and R5 were set after these months had been seen (Section 4.4). Usage: python test_eval.py <engine> [<engine> ...]"""
 import sys, os, json, glob, datetime
 sys.path.insert(0, ".")
 import rules, items as I

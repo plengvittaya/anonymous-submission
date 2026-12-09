@@ -1,4 +1,5 @@
-"""Compare frozen rules (v1, with widened date) vs improved rules (v2) on dev (Oct) and held-out (Aug/Sep)."""
+"""Compare rules v1 (with the widened date window) vs post-hoc rules v2 on the development month (Oct) and the two further months (Aug/Sep).
+R5 (buyer tax ID) applies to both versions."""
 import sys, json
 sys.path.insert(0, "."); sys.path.insert(0, "data/test")
 src = open('analysis2.py').read(); src = src[:src.index('R = {}')]

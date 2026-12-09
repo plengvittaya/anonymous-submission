@@ -2,6 +2,7 @@
 import os, re
 
 BUYER_TAXID = os.environ.get("BUYER_TAX_ID", "")  # buyer (own company) tax ID, excluded from supplier search
+RULE_R5 = True  # R5: the buyer's own tax ID must be printed on the page (header rule, part of G0/G2)
 THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 MONTHS = [None, "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
 
@@ -58,7 +59,7 @@ def find_vat_total(text):
     return None, None, None
 
 
-DATE_MONTHS = (8, 10)   # frozen dev setting (Aug–Oct); post-hoc fix: (1, 12)
+DATE_MONTHS = (8, 10)   # date window as first set on the October data (Aug–Oct, B.E. 2569); final rule: (1, 12) = B.E. 2568–2570
 
 
 def find_date(text):
@@ -86,7 +87,9 @@ def extract(text):
     if RULES_VERSION == 2:
         return extract_v2(text)
     total, vat, base = find_vat_total(text)
-    return {"taxid": find_taxid(text), "date": find_date(text), "total": total, "vat": vat, "base": base}
+    f = {"taxid": find_taxid(text), "date": find_date(text), "total": total, "vat": vat, "base": base}
+    f["buyer"] = BUYER_TAXID != "" and BUYER_TAXID in re.sub(r"[ \t\-]", "", norm(text))
+    return f
 
 
 def checks(f):
@@ -100,11 +103,13 @@ def checks(f):
         probs.append("มูลค่า+VAT≠ยอดรวม")
     if not f.get("date"):
         probs.append("ไม่พบวันที่")
+    if RULE_R5 and not f.get("buyer"):
+        probs.append("ไม่พบเลขผู้ซื้อ (R5)")
     return probs
 
 
 # ---------------- rules v2 (post-hoc improvements, developed on October data only) ----------------
-RULES_VERSION = 1          # 1 = frozen rules used in the paper's main results; 2 = improved
+RULES_VERSION = 1          # 1 = rules used in the paper's main results; 2 = post-hoc improvements (Section 4.6)
 MONTH_NAMES = {"ม.ค": 1, "มกราคม": 1, "ก.พ": 2, "กุมภาพันธ์": 2, "มี.ค": 3, "มีนาคม": 3, "เม.ย": 4, "เมษายน": 4,
                "พ.ค": 5, "พฤษภาคม": 5, "มิ.ย": 6, "มิถุนายน": 6, "ก.ค": 7, "กรกฎาคม": 7, "ส.ค": 8, "สิงหาคม": 8,
                "ก.ย": 9, "กันยายน": 9, "ต.ค": 10, "ตุลาคม": 10, "พ.ย": 11, "พฤศจิกายน": 11, "ธ.ค": 12, "ธันวาคม": 12,
@@ -159,4 +164,6 @@ def find_taxid_v2(text):
 
 def extract_v2(text):
     total, vat, base = find_vat_total(text)
-    return {"taxid": find_taxid_v2(text), "date": find_date_v2(text), "total": total, "vat": vat, "base": base}
+    f = {"taxid": find_taxid_v2(text), "date": find_date_v2(text), "total": total, "vat": vat, "base": base}
+    f["buyer"] = BUYER_TAXID != "" and BUYER_TAXID in re.sub(r"[ \t\-]", "", norm(text))
+    return f
