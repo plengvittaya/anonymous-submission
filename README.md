@@ -30,6 +30,7 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `data/rerun_2026-12-06.md` | Earlier summary of a complete PaddleOCR re-run (pages of the two further months, Q2–Q4, photographs) under the R1–R4 gate; superseded by the R1–R5 numbers |
 | `src/eval_photos.py`, `photos_upright.py` | Photo evaluation for any OCR folder (first narrow or widened R3 date window) and the upright.py driver |
 | `src/heldout_summary.py`, `dev_union.py`, `compare_archive.py` | Table 8 and the either-engine union for the two further months; development-set unions; check that a PaddleOCR re-run reproduces archived output |
+| `supplementary/` | Supplementary tables (S1–S11) (`JCST_Supplementary_v94.docx`) and the scripts that produce the Figure 3 image levels (`degrade.py`) and Figure 4 (`fig4_risk_coverage.py`) |
 | `src/upright.py` | Photo pre-processing: page detection + perspective correction, 90° orientation, deskew (Section 4.5, real photographs) |
 | `src/photos_rectify.py`, `src/make_photo_split.py`, `data/photo_split.csv` | Exploratory follow-up to Section 4.5 (7 Dec 2026): an edge-based page rectifier developed on a seeded split-half of the 29 invoice photographs (dev 13 / test 13 invoice groups, seed 20261207) and run once on the test half. It gave no gain over `upright.py` (with R1–R5, 3 of 11 unexposed test photographs accepted by both; dev 4 of 13 by both) |
 
