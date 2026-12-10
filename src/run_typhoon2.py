@@ -31,17 +31,19 @@ def main():
     ap.add_argument("pages"); ap.add_argument("out")
     ap.add_argument("--model", default="SuraponOCR/typhoon-ocr2-2b")
     ap.add_argument("--base-url", default="http://localhost:11434")
+    ap.add_argument("--version", default="v2", choices=["v2", "v1.5"])
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    kw = dict(base_url=a.base_url, version="v2", upscale=True, max_workers=1)
+    kw = dict(base_url=a.base_url, version=a.version, upscale=True, max_workers=1)
     if a.model: kw["model"] = a.model
     ocr = TyphoonOCR(**kw)
     for f in sorted(glob.glob(os.path.join(a.pages, "g-*.png"))):
         p = int(os.path.basename(f)[2:4]); dst = f"{a.out}/p{p:02d}.json"
         if os.path.exists(dst): continue
         t = time.time()
-        res = ocr.parse(Image.open(f).convert("RGB"), keep_header_footer=True)[0]
+        img = Image.open(f).convert("RGB")
+        res = (ocr.parse(img, keep_header_footer=True) if a.version == "v2" else ocr.parse(img))[0]
         rec = {"page": p, "sec": time.time() - t, "model": a.model or "typhoon-ocr-v2 (API)",
-               "text": html_to_text(res.markdown or ""), "markdown": res.markdown, "elements": res.elements,
+               "text": html_to_text(res.markdown or ""), "markdown": res.markdown, "elements": getattr(res, "elements", None), "version": a.version,
                "truncated": res.truncated, "parse_error": getattr(res, "parse_error", None)}
         json.dump(rec, open(dst, "w", encoding="utf8"), ensure_ascii=False, indent=1)
         print(p, round(rec["sec"], 1), "truncated" if res.truncated else "", flush=True)
