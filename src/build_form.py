@@ -129,7 +129,7 @@ def build(path, who):
     h.cell(s + 2, 1, "เวลาเฉลี่ยต่อบิล (วินาที)").font = f(); h.cell(s + 2, 3, f'=IFERROR(AVERAGE(N2:N{last}),"")').font = f()
     h.cell(s + 2, 3).number_format = "0"
     h.cell(s + 3, 1, "ไม่ผ่านการตรวจ (ช่อง)").font = f(); h.cell(s + 3, 3, f'=COUNTIF(O2:T{last},"ไม่ผ่าน")').font = f()
-    h.cell(1, 14).comment = Comment("วินาทีที่ใช้กับบิลนี้ทั้งหมด (หัวบิล + รายการสินค้า) ใช้แทนค่าประมาณ 90 วินาที/บิล", "Claude")
+    h.cell(1, 14).comment = Comment("วินาทีที่ใช้กับบิลนี้ทั้งหมด (หัวบิล + รายการสินค้า) ใช้แทนค่าประมาณ 90 วินาที/บิล", "author")
 
     # ---------- รายการ ----------
     it = wb.create_sheet("รายการ")

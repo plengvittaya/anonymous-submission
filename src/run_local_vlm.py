@@ -11,7 +11,7 @@
     python run_local_vlm.py pages ocr_typhoon --model <hf-model-id> --base-url http://localhost:8000/v1 --mode ocr
 
 --mode ocr  : ให้โมเดลถอดข้อความทั้งหน้า (ตารางเป็นแถว) → ไฟล์ {"text":...} ใช้กับ rules.py / codes.py / items.py ได้ทันที (เงื่อนไข "OCR ไทยแบบ VLM")
---mode json : ให้โมเดลตอบเป็น JSON ตาม schema เดียวกับ extract_vlm.py (เงื่อนไข "VLM โอเพนซอร์ส" เทียบกับ Claude)
+--mode json : ให้โมเดลตอบเป็น JSON ตาม schema เดียวกับ extract_vlm.py (เงื่อนไข "VLM โอเพนซอร์ส" เทียบกับ VLM เชิงพาณิชย์)
 ทุกเงื่อนไขใช้ภาพชุดเดียวกัน (pages/g-NN.png), temperature 0, บันทึกเวลา/หน้า
 """
 import argparse, base64, glob, html, io, json, os, re, time
