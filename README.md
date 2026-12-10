@@ -19,6 +19,7 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/build_adj.py` | Double-entry ground truth: manual report (entry A) vs. image transcription (entry B), list of disagreements for adjudication |
 | `src/run_typhoon2_lp.py` | Typhoon OCR 2 with token log-probabilities, temperature 0 (confidence baseline, run-to-run variation) |
 | `src/lp_gate.py` | Typhoon OCR 2 token log-probability gates vs. G2, and run-to-run comparison (Table 7) |
+| `src/sgr_check.py`, `data/m4_conf_gates.json` | Selection with guaranteed risk on PaddleOCR confidence vs G2 (Section 4.3) |
 | `src/cost_center.py` | Coverage of the two further months by cost center, rules v2 (Section 4.6) |
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
 | `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` |
