@@ -1,14 +1,16 @@
-"""Figure 4 (with exact 95% CIs on the rule gates): risk-coverage of PaddleOCR confidence gates vs rule gates (M4, Q1 and Q4). Input: gates.json written by gate_eval.py. Usage: python fig_rc.py [gates.json] [out.png]"""
-import json, sys, matplotlib; matplotlib.use("Agg")
+"""Figure 4 (with exact 95% CIs on the rule gates): risk-coverage of PaddleOCR confidence gates vs rule gates (M4, Q1 and Q4). Input: gates.json written by gate_eval.py. Usage: python fig_rc.py [gates.json] [out.png] [gate_decisions_dev.csv]"""
+import csv, json, sys, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.stats import beta
 def cp(k, n):  # exact two-sided 95% Clopper-Pearson interval, in %
     return 100 * (beta.ppf(0.025, k, n - k + 1) if k else 0.0), 100 * (beta.ppf(0.975, k + 1, n - k) if k < n else 1.0)
 d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "gates.json"))
+dec = {(r["level"], int(r["invoice"])): r["monetary_correct"] == "1"  # net, VAT, total and all item amounts correct
+       for r in csv.DictReader(open(sys.argv[3] if len(sys.argv) > 3 else "data/gate_decisions_dev.csv")) if r["recognizer"] == "M4"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 6})
 fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.05), dpi=300, sharey=True)
 for ax, lv in zip(axes, ("Q1", "Q4")):
-    L = d[lv]["M4"]; n = len(L); wrong = lambda x: not x["amt_ok"]
+    L = d[lv]["M4"]; n = len(L); wrong = lambda x, lv=lv: not dec[lv, x["bill"]]
     for key, col, lab in (("conf", "#7f7f7f", "Mean-confidence gate"), ("cmin", "#bdbdbd", "Min-confidence gate")):
         r = sorted([x for x in L if x[key] is not None], key=lambda x: -x[key]); xs, ys = [], []; w = 0
         for k, x in enumerate(r, 1):
