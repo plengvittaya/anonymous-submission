@@ -1,5 +1,6 @@
 """Section 4.3: share of wrong readings the G2 gate sends to review, and an exact paired (McNemar) test of G2
-against the M4 confidence gates at equal coverage (added after the main analysis). Usage: python src/error_catch.py
+against the M4 confidence gates at equal coverage, also with the confidence gates restricted
+to invoices that pass the header rules G0 (added after the main analysis). Usage: python src/error_catch.py
 Inputs: data/gate_decisions_dev.csv, data/m4_conf_gates.json (no amounts)."""
 import csv, json
 from scipy.stats import beta, binomtest
@@ -31,3 +32,10 @@ for k, t in enumerate(sorted(tests, key=lambda t: t[-1])):  # Holm
     t.append(running)
 for t in tests:
     print("{} {}: {} accepted, {} wrong in all; wrong accepted by confidence only {}, by G2 only {}; p = {:.2g}, Holm p = {:.2g}".format(*t))
+
+for lv in ("Q1", "Q2", "Q3", "Q4"):  # confidence gates applied only to invoices that passed G0
+    ok = {int(r["invoice"]): r["monetary_correct"] == "1" for r in rows if r["level"] == lv and r["recognizer"] == "M4"}
+    g0 = [x for x in conf[lv]["M4"] if x["hdr"]]
+    n = sum(x["hdr"] and x["sum"] for x in g0)  # coverage of G2
+    w = [sum(not ok[x["bill"]] for x in sorted(g0, key=lambda x: -x[key])[:n]) for key in ("conf", "cmin")]
+    print(f"{lv} within G0 ({len(g0)} invoices): wrong accepted by mean confidence {w[0]}/{n}, by minimum confidence {w[1]}/{n}")
