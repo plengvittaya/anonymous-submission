@@ -24,6 +24,9 @@ Code for the paper *"Accounting Rules as an Acceptance Gate for OCR and Vision-L
 | `src/build_form.py`, `compare_gt.py` | Optional double-entry forms for human annotators |
 | `src/fig_rc.py` | Figure 4 (risk–coverage) from `gates.json` and `data/gate_decisions_dev.csv` |
 | `src/error_catch.py` | Wrong readings rejected by G2 (Section 4.3.1) and the exact McNemar test of G2 against the confidence gates, also within the invoices that pass G0 (Section 4.3.2), from `data/gate_decisions_dev.csv` and `data/m4_conf_gates.json` |
+| `src/header_only.py`, `data/header_only_decisions.csv` | Header-only gate (Section 4.6): per-invoice decisions of G0, the printed-net check and G2 for M4 and M7 on the 192 invoices of the three months; no amounts or supplier identities. The script needs the private data |
+| `src/header_only_table.py` | Table 9 from `data/header_only_decisions.csv` |
+| `src/supplier_cluster.py`, `data/supplier_clusters.csv` | Lower bounds that allow for several invoices from one supplier (Section 4.4) and the supplier-level test of H3 (Section 4.3.2); the CSV holds only accepted and wrong counts per anonymous supplier cluster |
 | `src/bounds_check.py` | Exact zero-error 95% bounds (Tables 6 and 8, Sections 4.4, 5.3), error-free acceptances needed for an upper bound below 5% (72), and the H1 power note (exact McNemar p for 5 and 6 gains, Section 5.1); inputs are counts from the paper, no data needed |
 | `src/inject_errors.py` | Injected-error test: changes each digit of each amount of accepted invoices, one at a time, and counts wrong acceptances (Section 4.3; set `S` to the experiment folder and `MR` to the October report) |
 | `data/gate_decisions_dev.csv` | Per-invoice G2 (R1–R6) decisions for the development month (invoice number 1–78, level, recognizer, flags, accepted, monetarily correct) for all 16 combinations (M1, M4, M6 and M7 at Q1–Q4); no amounts or supplier identities. `single_item` is 1 for the 36 single-item invoices and the 4 POS slips (`pos_slip` = 1); `not_tax_invoice` is 1 for the two documents printed "not a tax invoice", which R6 rejects |
@@ -85,6 +88,7 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Table 6, Table 7, Figure 4 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py`, `error_catch.py` |
 | Tolerances, supplier list (Section 4.3) | RQ3 | `analysis2.py` |
 | Table 8, two further months | RQ3 | `test_eval.py`, `heldout_summary.py` (Table 8 and the either-engine union) |
+| Table 9, header-only gate | RQ3 | `header_only.py`, `header_only_table.py` |
 | Section 4.6, rules v2 | RQ3 | `eval_v2.py` (`RULES_VERSION = 2`) |
 | Section 4.6, cost centers | – | `cost_center.py` |
 | Section 4.5, real photographs | RQ2/RQ3 | `upright.py`, `photos_upright.py`, `run_paddle.py`, `run_typhoon2.py`, `eval_photos.py`; classes in `data/photo_classification.csv` |

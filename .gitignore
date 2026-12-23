@@ -8,6 +8,8 @@ data/*
 !data/photo_vlm_2026-12-10.md
 !data/photo_vlm_decisions_2026-12-10.csv
 !data/m4_conf_gates.json
+!data/header_only_decisions.csv
+!data/supplier_clusters.csv
 *.png
 *.pdf
 *.xlsx
