@@ -1,4 +1,4 @@
-"""Table 9 from data/header_only_decisions.csv (no private data needed): accepted invoices, share of all invoices, wrong
+"""Table 7 from data/header_only_decisions.csv (no private data needed): accepted invoices, share of all invoices, wrong
 accepted invoices, precision and its exact two-sided 95% Clopper-Pearson lower bound, for M4, M7 and either of them.
 An invoice accepted by either recognizer counts as wrong if any accepted reading of it is wrong.
 Usage: python header_only_table.py [decisions.csv]"""

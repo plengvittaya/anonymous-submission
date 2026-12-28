@@ -122,7 +122,7 @@ def checks(f):
 
 
 # ---------------- rules v2 (post-hoc improvements, developed on October data only) ----------------
-RULES_VERSION = 1          # 1 = rules used in the paper's main results; 2 = post-hoc improvements (Section 4.6)
+RULES_VERSION = 1          # 1 = rules used in the paper's main results; 2 = post-hoc improvements (Section S8 of the Supplementary Material)
 MONTH_NAMES = {"ม.ค": 1, "มกราคม": 1, "ก.พ": 2, "กุมภาพันธ์": 2, "มี.ค": 3, "มีนาคม": 3, "เม.ย": 4, "เมษายน": 4,
                "พ.ค": 5, "พฤษภาคม": 5, "มิ.ย": 6, "มิถุนายน": 6, "ก.ค": 7, "กรกฎาคม": 7, "ส.ค": 8, "สิงหาคม": 8,
                "ก.ย": 9, "กันยายน": 9, "ต.ค": 10, "ตุลาคม": 10, "พ.ย": 11, "พฤศจิกายน": 11, "ธ.ค": 12, "ธันวาคม": 12,

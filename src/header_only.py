@@ -1,4 +1,4 @@
-"""Header-only gate (Table 9): per-invoice decisions of G0, G0 + printed net amount, and G2 for M4 and M7 on the three months.
+"""Header-only gate (Table 7): per-invoice decisions of G0, G0 + printed net amount, and G2 for M4 and M7 on the three months.
 G0 = header rules R1, R2, R3, R5 and R6. Net check = the net amount (total - VAT) is itself printed on the page: some amount on
 the page is within 0.02 baht of it and is neither the VAT nor the total. Header-only gate = G0 and net check. G2 = G0 and R4.
 October (Q1 images) is decided per invoice, August and September per page; an invoice of these two months is accepted when at

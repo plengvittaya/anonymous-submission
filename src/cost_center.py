@@ -1,8 +1,8 @@
-"""Section 4.6: coverage of the two further months by cost center (rules v2). Report rows matched to a scanned page by either recognizer;
+"""Section S8 of the Supplementary Material: coverage of the two further months by cost center (rules v2; set RULES_VERSION=1 for the gate G2 of Section 4.6). Report rows matched to a scanned page by either recognizer;
 share of rows and of net value accepted by G2, overall and per site. Two September rows also filed in October are excluded."""
-import sys
+import os, sys
 from collections import defaultdict
-import rules; rules.RULES_VERSION = 2; rules.DATE_MONTHS = (1, 12)
+import rules; rules.RULES_VERSION = int(os.environ.get("RULES_VERSION", 2)); rules.DATE_MONTHS = (1, 12)
 import test_eval as T
 res = {}
 for eng in ("typhoon2", "paddle"):

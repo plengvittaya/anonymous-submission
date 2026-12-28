@@ -10,6 +10,7 @@ data/*
 !data/m4_conf_gates.json
 !data/header_only_decisions.csv
 !data/supplier_clusters.csv
+!data/accuracy_by_level.csv
 *.png
 *.pdf
 *.xlsx
