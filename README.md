@@ -88,7 +88,7 @@ The workflow in `.github/workflows/tests.yml` runs the tests on every push.
 | Table 4, ablation in Section 4.1 | RQ1 | `eval2.py`, `eval_items.py`, `ablation.py` |
 | Figure 3, Table S6 | RQ2 | `eval_quality.py`, `level_a.py`, `fig_quality.py` |
 | Table 5, Table 6, Figure 4 | RQ3 | `gate_eval.py`, `level_a.py`, `lp_gate.py`, `fig_rc.py`, `error_catch.py` |
-| Tolerances (Section 4.3.3, Table S15) | RQ3 | `analysis2.py` |
+| Tolerances (Section 4.4.2, Table S15) | RQ3 | `analysis2.py` |
 | August and September (Section 4.4, Table S16) | RQ3 | `test_eval.py`, `heldout_summary.py` (also the either-engine union) |
 | Table 7, three months and the header-only gate (Section 4.6) | RQ3 | `header_only.py`, `header_only_table.py` |
 | Section S8, rules v2 | RQ3 | `eval_v2.py` (`RULES_VERSION = 2`) |
